@@ -1,0 +1,11 @@
+{
+  "name": "Tic-Tac-Toe | Two Player",
+  "short_name": "Tic-Tac-Toe",
+  "description": "A clean, offline-ready two-player Tic-Tac-Toe game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "icons": [{"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

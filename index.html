@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<meta name="description" content="A clean, offline-ready two-player Tic-Tac-Toe game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>Tic-Tac-Toe | Two Player</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#191e2b;--line:#30394c;--muted:#9ca8bd;--text:#f4f6fb;--x:#80aaff;--o:#ff9bba;--accent:#b6f09c}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#222b40 0%,var(--bg) 58%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}
+main{width:min(100%,440px)}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.06em;margin:0}header p{color:var(--muted);margin:5px 0 0}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.player{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center}.player.active{border-color:var(--accent);box-shadow:0 0 0 1px #b6f09c33}.who{font-weight:700}.mark{font-size:1.5rem;font-weight:900}.x{color:var(--x)}.o{color:var(--o)}.points{font-size:1.35rem;font-weight:800}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--muted);margin-bottom:14px;min-height:52px}.status strong{color:var(--text)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#202738,#171c29);color:var(--text);font-size:clamp(3rem,16vw,5rem);font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .12s,border-color .12s,background .12s}.cell:active{transform:scale(.96)}.cell:disabled{cursor:default}.cell.win{background:#293a32;border-color:var(--accent)}
+.actions{display:flex;gap:10px;margin-top:16px}.actions button{flex:1;border:0;border-radius:13px;padding:14px;font:700 1rem inherit;cursor:pointer}.primary{background:var(--accent);color:#172018}.secondary{background:#293246;color:var(--text)}.hint{text-align:center;color:var(--muted);font-size:.82rem;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Tic-Tac-Toe</h1><p>Two players. One board. Settle it.</p></header>
+<section class="score" aria-label="Score">
+ <div class="player active" id="p1"><span><span class="who">Player 1</span><br><span class="mark x">✕</span></span><span class="points" id="s1">0</span></div>
+ <div class="player" id="p2"><span><span class="who">Player 2</span><br><span class="mark o">○</span></span><span class="points" id="s2">0</span></div>
+</section>
+<div class="status" id="status" aria-live="polite"><strong>Player 1</strong> starts as ✕</div>
+<div class="board" id="board" role="group" aria-label="Tic-Tac-Toe board"></div>
+<div class="actions"><button class="primary" id="reset">New round</button><button class="secondary" id="restart">Reset scores</button></div>
+<p class="hint">Pass the device between turns · Works offline after first visit</p>
+</main>
+<script>
+const boardEl=document.querySelector('#board'),statusEl=document.querySelector('#status');
+let cells=Array(9).fill(''),turn='X',locked=false,scores={X:0,O:0},winning=[];
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function player(m){return m==='X'?'Player 1':'Player 2'}
+function render(){
+ boardEl.innerHTML='';
+ cells.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(winning.includes(i)?' win':'');b.type='button';b.disabled=!!v||locked;b.setAttribute('aria-label',`Cell ${i+1}${v?', '+(v==='X'?'X':'O'):''}`);b.innerHTML=v?`<span class="${v==='X'?'x':'o'}">${v==='X'?'✕':'○'}</span>`:'';b.addEventListener('click',()=>play(i));boardEl.appendChild(b)});
+ document.querySelector('#s1').textContent=scores.X;document.querySelector('#s2').textContent=scores.O;
+ document.querySelector('#p1').classList.toggle('active',!locked&&turn==='X');document.querySelector('#p2').classList.toggle('active',!locked&&turn==='O');
+}
+function play(i){if(locked||cells[i])return;cells[i]=turn;const line=wins.find(w=>w.every(n=>cells[n]===turn));
+ if(line){locked=true;winning=line;scores[turn]++;statusEl.innerHTML=`<strong>${player(turn)} wins!</strong> 🎉`; }
+ else if(cells.every(Boolean)){locked=true;statusEl.innerHTML='<strong>It’s a draw!</strong> 🤝';}
+ else{turn=turn==='X'?'O':'X';statusEl.innerHTML=`<strong>${player(turn)}</strong>’s turn`;}
+ render();}
+function newRound(){cells=Array(9).fill('');turn='X';locked=false;winning=[];statusEl.innerHTML='<strong>Player 1</strong> starts as ✕';render()}
+document.querySelector('#reset').addEventListener('click',newRound);
+document.querySelector('#restart').addEventListener('click',()=>{scores={X:0,O:0};newRound()});
+newRound();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
